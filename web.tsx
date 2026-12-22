@@ -90,12 +90,12 @@ function RuleRows({
 }
 
 /** The make form. */
-function MakeFilter({ workspace, blocked, onState }: MakeProps<InputOf<typeof ModelFilter>>) {
+function MakeFilter({ workspace, blocked, onState, prefill }: MakeProps<InputOf<typeof ModelFilter>>) {
 	const { t } = useMessages(messages);
 	const offered = useSessionModels(workspace, "new");
 	const things = useThings(workspace, { kind: ModelProvider });
-	const [chosen, setChosen] = useState<ProviderId | undefined>(undefined);
-	const [rule, setRule] = useState<FilterRule>({ mode: "only", models: [] });
+	const [chosen, setChosen] = useState<ProviderId | undefined>(prefill?.source);
+	const [rule, setRule] = useState<FilterRule>({ mode: prefill?.mode ?? "only", models: prefill?.models ?? [] });
 	const filters = new Set<string>(
 		things.kind === "ready"
 			? things.rows.filter(({ kind }) => kind === ModelFilter.name).map(({ thing }) => thing)

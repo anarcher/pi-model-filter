@@ -1,20 +1,64 @@
 // The model filter on a session's worker: a request goes through the request code of the source's kind, named by the
 // model's definition (`ORIGIN`), loaded at its first request. The held provider gives the auth.
-import { contribute, defineFacet, type KindName, type Provider } from "@earendil-works/pi-roam/v1";
-import { lazyStream } from "@earendil-works/pi-roam/v1/worker";
-import { thingHarness } from "@earendil-works/pi-roam/v1/worker/harness";
+import {
+	agentTool,
+	arr,
+	contribute,
+	defineFacet,
+	type KindName,
+	nul,
+	obj,
+	type Provider,
+	union,
+	Workspace,
+} from "@earendil-works/pi-roam/v1";
+import { ModelId, ProviderId } from "@earendil-works/pi-roam/v1/providers";
+import { chord, lazyStream } from "@earendil-works/pi-roam/v1/worker";
+import {
+	answered,
+	defineTool,
+	getThingWith,
+	thingHarness,
+	thingTools,
+} from "@earendil-works/pi-roam/v1/worker/harness";
 import { ModelProviderCode } from "@earendil-works/pi-roam/v1/worker/providers";
-import { ModelFilter, ORIGIN } from "./contract.ts";
+import { FilterMode, ModelFilter, ModelFilterId, ORIGIN } from "./contract.ts";
 import { modelFilterPlugin } from "./plugin.ts";
 
 export default defineFacet((host, self) => {
+	// Held by the providers plugin's part, which needs the kind here beside its tools.
 	thingHarness(self, ModelFilter);
+	thingTools(self, ModelFilter, {
+		description: "Model filters: model providers offering only some of another provider's models.",
+		tools: () => [config()],
+	});
 	contribute(host, modelFilterPlugin.id("code"), (part) => {
 		const code = part.registry(ModelProviderCode);
 		const load = async (kind: string) => code.value.get(kind as KindName)?.value.load();
 		part.contribute(ModelProviderCode, [{ kind: ModelFilter.name, load: async () => throughOrigin(load) }]);
 	});
 });
+
+/** anarcher__model_filter__provider__config: a filter's source and rule. */
+function config() {
+	return defineTool({
+		name: "config",
+		description:
+			"Reads a model filter (`filter`: a thing of this kind): the provider it filters (`source`), its `mode` (`only`: " +
+			"just `models` are offered; `except`: all but them) and `models`. Needs Admin on it. Only a person makes or " +
+			`changes one: ask with ${agentTool(Workspace.name, "request")}, this answer as \`prefill.input\`.`,
+		parameters: obj({ filter: ModelFilterId }),
+		structuredOutputSchema: obj({ source: union([ProviderId, nul()]), mode: FilterMode, models: arr(ModelId) }),
+		replay: "safe",
+		execute: async ({ filter }, _api, context) =>
+			answered(
+				await chord(async (ctx) => {
+					const { source, rule } = await getThingWith(ModelFilter, filter, "inspect", ctx);
+					return { source: source.value, ...rule.value };
+				}, context),
+			),
+	});
+}
 
 /** Request code that hands each request to its model's origin kind's (`load`; `undefined`: it has none). */
 function throughOrigin(load: (kind: string) => Promise<Provider | undefined>): Provider {

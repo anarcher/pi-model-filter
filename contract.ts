@@ -10,6 +10,7 @@ import {
 	obj,
 	oneOf,
 	type Static,
+	str,
 	union,
 	viewer,
 } from "@earendil-works/pi-roam/v1";
@@ -37,6 +38,8 @@ export const ModelFilter = modelFilterPlugin.thing("provider", {
 	input: FilterInput,
 	state: {
 		rule: FilterRule,
+		/** The filtered provider (`null`: not read yet). */
+		source: union([ProviderId, nul()]),
 		/** Every chat model of the source, picked or not. */
 		available: arr(ModelInfo),
 		/** The source's login (`null`: the source is gone). */
@@ -47,14 +50,17 @@ export const ModelFilter = modelFilterPlugin.thing("provider", {
 		see: {
 			label: messages.message("tickSee"),
 			for: "people",
-			gives: ["rule", "available", "sourceInfo"],
+			gives: ["rule", "source", "available", "sourceInfo"],
 			atLeast: viewer,
 		},
+		// An agent a person gave Admin reads a filter (to propose the same one elsewhere), and never changes one.
+		inspect: { label: messages.message("tickInspect"), for: "agents", gives: ["rule", "source"] },
 		filter: { label: messages.message("tickFilter"), for: "people", gives: ["see", "setRule"] },
 	},
 });
 
 export type ModelFilterId = IdOf<typeof ModelFilter>;
+export const ModelFilterId = str<ModelFilterId>();
 
 /** Whether `rule` offers model `model`. */
 export function offers(rule: FilterRule, model: ModelId): boolean {

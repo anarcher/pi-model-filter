@@ -5,6 +5,7 @@ export const messages = modelFilterPlugin.messages({
 	en: {
 		kindTitle: "Model filter",
 		tickSee: "See the filter",
+		tickInspect: "Read the filter",
 		tickFilter: "Change the filter",
 		source: "Provider",
 		mode: "Show",
@@ -26,6 +27,7 @@ export const messages = modelFilterPlugin.messages({
 	ko: {
 		kindTitle: "모델 필터",
 		tickSee: "필터 보기",
+		tickInspect: "필터 읽기",
 		tickFilter: "필터 바꾸기",
 		source: "제공자",
 		mode: "보여줄 모델",

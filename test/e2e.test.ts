@@ -31,11 +31,13 @@ import {
 	person,
 	TEST_MODEL_PROVIDER,
 	type TestServer,
+	testHarness,
 	testModelProvider,
 	testServer,
 	within,
 } from "@earendil-works/pi-roam/v1/testing";
 import type { ConversationView } from "@earendil-works/pi-roam/v1/web";
+import { fauxAssistantMessage, fauxText, fauxToolCall } from "@earendil-works/pi-roam/v1/worker";
 import { type FilterRule, ModelFilter, type ModelFilterId } from "../contract.ts";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
@@ -92,6 +94,32 @@ it("keeps its rule and answers after the server restarted", async () => {
 	t = await t.restart(context);
 	await offered(filter, ["faux-1"]);
 	assert.equal(await answerOf(session), "Hello.");
+});
+
+it("is read by an agent with Admin, and by no other", async () => {
+	const filter = await makeFilter({ mode: "except", models: [THINKING] });
+	const h = await testHarness(t, { plugins: [ROOT] }, context);
+	try {
+		const read = async () => {
+			const code = `return await tools.anarcher__model_filter__provider__config({ filter: "${filter}" });`;
+			h.respond([
+				fauxAssistantMessage([fauxToolCall("codemode", { code })], { stopReason: "toolUse" }),
+				fauxAssistantMessage([fauxText("Done.")]),
+			]);
+			await h.ask("Read it.", context);
+			return h.results().at(-1)!.text;
+		};
+		assert.doesNotMatch(await read(), /faux-thinking/);
+		await as(owner, async (ctx) => {
+			const here = await ctx.get(Workspace, { workspace: project });
+			const party = { kind: "agent", session: sessionOf(h.workspace) } as const;
+			await here.setRole!({ party, role: "admin" }, ctx);
+		});
+		const text = await read();
+		assert.deepEqual(JSON.parse(text.slice(text.indexOf("{"))), { source, mode: "except", models: [THINKING] });
+	} finally {
+		await h.close(context);
+	}
 });
 
 it("refuses a filter of a filter, and one whose maker can't use the source there", async () => {

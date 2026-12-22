@@ -116,6 +116,7 @@ export default defineFacet((host, self) => {
 			const models = object.get(FilterModels, { filter: thing });
 			return {
 				rule: () => object.derive([models.rule], ([rule]) => rule),
+				source: () => object.derive([models.source], ([source]) => source),
 				available: () => object.derive([models.available], ([available]) => available),
 				sourceInfo: () => object.derive([models.info], ([info]) => info),
 				info: object.derive([models.info], ([info]): ModelProviderInfo => info ?? GONE),
