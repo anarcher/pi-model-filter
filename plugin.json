@@ -1,0 +1,7 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "anarcher.model-filter",
+	"version": "0.1.0",
+	"title": "Model filter",
+	"description": "A model provider that offers only some of another provider's models (an allowlist or a denylist), using that provider's sign-in."
+}
