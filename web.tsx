@@ -15,11 +15,11 @@ import {
 	useMakeState,
 	useMessages,
 	useThings,
+	VisibilityIcon,
 } from "@earendil-works/pi-roam/v1/web";
 import { ModelsRow, PromptCacheSettings, useSessionModels } from "@earendil-works/pi-roam/v1/web/providers";
 import { useState } from "react";
 import { type FilterMode, type FilterRule, ModelFilter } from "./contract.ts";
-import { FilterIcon } from "./filter-icon.tsx";
 import { messages } from "./messages.ts";
 
 const STATUS_READ = ["info"] as const;
@@ -28,7 +28,7 @@ const SETTINGS_READ = ["info", "models", "promptCache", "rule", "available", "so
 export default defineFacet((_host, self) => {
 	thingPage(self, ModelFilter, {
 		title: messages.message("kindTitle"),
-		icon: FilterIcon,
+		icon: VisibilityIcon,
 		views: [],
 		make: { component: MakeFilter },
 		settings: { component: FilterSettings, read: SETTINGS_READ },
