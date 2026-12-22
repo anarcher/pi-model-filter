@@ -109,7 +109,7 @@ function MakeFilter({ workspace, blocked, onState, prefill }: MakeProps<InputOf<
 	useMakeState(onState, () => {
 		if (sourceId === undefined) return { kind: "missing", line: t("pickSource") };
 		if (rule.models.length === 0) return { kind: "missing", line: t("pickModel") };
-		return { kind: "ready", input: { source: sourceId, ...rule }, name: `${sourceName} (filtered)` };
+		return { kind: "ready", input: { source: sourceId, ...rule }, name: `${sourceName} (+-)` };
 	}, [sourceId, sourceName, rule, t]);
 	if (!ready) {
 		if (offered.kind === "failed") return <ErrorLine text={offered.error} />;
