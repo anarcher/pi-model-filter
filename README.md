@@ -6,6 +6,16 @@ of its own: each request uses the sign-in of the provider it filters, so a subsc
 - **Only picked models** (an allowlist): a model the provider gets later is not offered.
 - **All but picked models** (a denylist): a model the provider gets later is offered.
 
+## Install
+
+Needs Pi Roam 1.10.0 or newer.
+
+```sh
+pi-roam plugin install git:github.com/anarcher/pi-model-filter
+```
+
+Or on the Plugins page: Add plugin, with `git:github.com/anarcher/pi-model-filter` as the source.
+
 ## Use
 
 1. In the project's Settings: New here → Model provider → Model filter. Choose the provider, the mode and the models.
@@ -30,4 +40,6 @@ npm run check
 npm test
 ```
 
-`@earendil-works/pi-roam` is not on npm yet, so `npm install` can't resolve it (`pi:writing-plugins`, step 10).
+## License
+
+[MIT](LICENSE).

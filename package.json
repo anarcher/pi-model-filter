@@ -1,6 +1,8 @@
 {
 	"name": "anarcher-model-filter",
 	"version": "0.1.0",
+	"license": "MIT",
+	"repository": "github:anarcher/pi-model-filter",
 	"type": "module",
 	"exports": {
 		"./contract": "./contract.ts"
